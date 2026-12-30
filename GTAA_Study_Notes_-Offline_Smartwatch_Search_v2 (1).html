@@ -1,0 +1,2389 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="artifact-type" content="dashboard">
+<meta name="design-style" content="aurora">
+<title>GTAA Taxi Exam Archive — Watch &amp; Exam Reference</title>
+<style>
+:root {
+  color-scheme: dark;
+
+  /* Aurora Palette */
+  --background: #0c1214;
+  --surface-container-low: #111a1e;
+  --surface-container: #152024;
+  --surface-container-high: #1c2a30;
+
+  --on-surface: #edf3f5;
+  --on-surface-variant: #94a8b0;
+
+  --outline: #38515c;
+  --outline-variant: #213138;
+
+  --primary: #63c7d6;
+  --on-primary: #081214;
+  --primary-container: #163840;
+  --on-primary-container: #c7f0f7;
+  --secondary: #5d7882;
+  --tertiary: #87d69b;
+  --error: #f27474;
+  --on-error: #1a0606;
+
+  --data-1: #63c7d6;
+  --data-2: #87d69b;
+  --data-3: #e8b954;
+  --data-4: #f08c70;
+  --data-context: #415861;
+
+  /* Offline-capable system-first font stacks matching Aurora voice */
+  --font-headline: 'Instrument Sans', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --font-body: 'Plus Jakarta Sans', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --font-label: 'Geist Mono', ui-monospace, 'Cascadia Mono', 'SFMono-Regular', Menlo, Consolas, monospace;
+
+  /* Shape */
+  --rounded: 0.5rem;
+  --rounded-lg: 0.75rem;
+  --rounded-full: 9999px;
+
+  /* Style effects */
+  --hairline: 1px solid var(--outline-variant);
+  --hairline-strong: 1px solid var(--outline);
+  --panel-gradient: linear-gradient(180deg, #162226 0%, #111a1e 100%);
+  --heading-tracking: -0.025em;
+  --label-tracking: 0.06em;
+  --sage-tint: color-mix(in srgb, var(--tertiary) 13%, transparent);
+  --sage-border: color-mix(in srgb, var(--tertiary) 35%, transparent);
+  --cyan-tint: color-mix(in srgb, var(--primary) 13%, transparent);
+  --cyan-border: color-mix(in srgb, var(--primary) 35%, transparent);
+  --amber-tint: color-mix(in srgb, var(--data-3) 14%, transparent);
+  --amber-border: color-mix(in srgb, var(--data-3) 38%, transparent);
+  --error-tint: color-mix(in srgb, var(--error) 14%, transparent);
+  --error-border: color-mix(in srgb, var(--error) 38%, transparent);
+  --mark-bg: color-mix(in srgb, var(--data-3) 28%, transparent);
+
+  /* Shared semantic & focus tokens */
+  --positive: #87d69b;
+  --warning: #e8b954;
+  --focus: #63c7d6;
+
+  /* Type scale (Dashboard / Lookup compact) */
+  --display-size: clamp(1.35rem, 1.15rem + 1vw, 1.85rem);
+  --headline-size: clamp(1.0625rem, 0.98rem + 0.4vw, 1.3rem);
+  --subhead-size: clamp(0.95rem, 0.92rem + 0.2vw, 1.0625rem);
+  --body-size: clamp(0.9375rem, 0.9rem + 0.15vw, 1rem);
+  --label-size: 0.75rem;
+
+  /* Spacing scale (4pt base) */
+  --space-xs: 0.25rem;
+  --space-sm: 0.5rem;
+  --space-md: 1rem;
+  --space-lg: 1.5rem;
+  --space-xl: 2.5rem;
+  --space-2xl: 4rem;
+  --space-3xl: 6rem;
+
+  /* Motion */
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+  --dur-micro: 120ms;
+  --dur-short: 220ms;
+}
+
+/* Base reset */
+*, *::before, *::after { box-sizing: border-box; }
+html, body {
+  overflow-x: clip;
+  margin: 0;
+  padding: 0;
+  background-color: var(--background);
+  color: var(--on-surface);
+  font-family: var(--font-body);
+  font-size: var(--body-size);
+  line-height: 1.45;
+  -webkit-font-smoothing: antialiased;
+}
+header { position: static !important; }
+
+button, input, select {
+  font-family: inherit;
+  color: inherit;
+}
+
+:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}
+
+.page-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-md);
+  padding: var(--space-md);
+  max-width: 1080px;
+  margin: 0 auto;
+  overflow: hidden;
+}
+.page-grid * { min-width: 0; }
+
+/* Header */
+.archive-header {
+  display: grid;
+  gap: var(--space-xs);
+  padding-bottom: var(--space-sm);
+  border-bottom: var(--hairline);
+}
+.header-top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-xs) var(--space-sm);
+}
+.archive-title {
+  margin: 0;
+  font-family: var(--font-headline);
+  font-size: var(--display-size);
+  font-weight: 600;
+  letter-spacing: var(--heading-tracking);
+  line-height: 1.12;
+  color: var(--on-surface);
+}
+.offline-tag {
+  font-family: var(--font-label);
+  font-size: var(--label-size);
+  letter-spacing: var(--label-tracking);
+  text-transform: uppercase;
+  color: var(--tertiary);
+  background: var(--sage-tint);
+  border: 1px solid var(--sage-border);
+  border-radius: var(--rounded);
+  padding: var(--space-xs) var(--space-sm);
+  white-space: nowrap;
+}
+.archive-subtitle {
+  margin: 0;
+  font-size: var(--label-size);
+  font-family: var(--font-label);
+  color: var(--on-surface-variant);
+  letter-spacing: 0.02em;
+}
+
+/* Search & Filter Controls */
+.controls-panel {
+  background: var(--panel-gradient);
+  border: var(--hairline);
+  border-radius: var(--rounded-lg);
+  padding: var(--space-md);
+  display: grid;
+  gap: var(--space-md);
+}
+
+.search-field {
+  display: grid;
+  gap: var(--space-xs);
+}
+.field-label {
+  font-family: var(--font-label);
+  font-size: var(--label-size);
+  font-weight: 500;
+  letter-spacing: var(--label-tracking);
+  text-transform: uppercase;
+  color: var(--on-surface-variant);
+}
+.search-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: var(--space-sm);
+  align-items: end;
+}
+.search-input-wrap {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+.search-icon {
+  position: absolute;
+  left: var(--space-sm);
+  width: 18px;
+  height: 18px;
+  color: var(--on-surface-variant);
+  pointer-events: none;
+}
+.search-input {
+  width: 100%;
+  min-height: 44px;
+  background-color: var(--background);
+  border: var(--hairline-strong);
+  border-radius: var(--rounded);
+  padding: var(--space-sm) var(--space-sm) var(--space-sm) 2.25rem;
+  font-size: var(--body-size);
+  color: var(--on-surface);
+  transition: border-color var(--dur-micro) var(--ease-out), box-shadow var(--dur-micro) var(--ease-out);
+}
+.search-input::placeholder {
+  color: var(--on-surface-variant);
+  opacity: 0.8;
+}
+.search-input:focus {
+  border-color: var(--primary);
+}
+.clear-btn {
+  min-height: 44px;
+  min-width: 44px;
+  padding: 0 var(--space-md);
+  background-color: var(--surface-container-high);
+  border: var(--hairline-strong);
+  border-radius: var(--rounded);
+  color: var(--on-surface);
+  font-family: var(--font-label);
+  font-size: var(--label-size);
+  font-weight: 600;
+  letter-spacing: var(--label-tracking);
+  text-transform: uppercase;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-xs);
+  transition: background-color var(--dur-micro) var(--ease-out), border-color var(--dur-micro) var(--ease-out);
+}
+.clear-btn:hover {
+  background-color: var(--primary-container);
+  border-color: var(--primary);
+}
+.clear-btn:active {
+  transform: scale(0.98);
+}
+
+/* Category Pills */
+.filter-group {
+  display: grid;
+  gap: var(--space-xs);
+}
+.pill-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-sm);
+}
+.cat-pill {
+  min-height: 44px;
+  padding: var(--space-xs) var(--space-md);
+  background-color: var(--background);
+  border: var(--hairline-strong);
+  border-radius: var(--rounded-full);
+  color: var(--on-surface);
+  font-family: var(--font-label);
+  font-size: var(--label-size);
+  font-weight: 500;
+  letter-spacing: 0.03em;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-xs);
+  transition: background-color var(--dur-micro) var(--ease-out), color var(--dur-micro) var(--ease-out), border-color var(--dur-micro) var(--ease-out);
+}
+.cat-pill:hover {
+  background-color: var(--surface-container-high);
+  border-color: var(--primary);
+}
+.cat-pill[aria-pressed="true"] {
+  background-color: var(--primary);
+  border-color: var(--primary);
+  color: var(--on-primary);
+  font-weight: 600;
+}
+.pill-count {
+  font-variant-numeric: tabular-nums;
+  opacity: 0.85;
+}
+
+/* Sub-filter bar */
+.subfilter-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-sm);
+  padding-top: var(--space-xs);
+  border-top: var(--hairline);
+}
+.subfilter-bar[hidden] {
+  display: none;
+}
+.sub-pill {
+  min-height: 44px;
+  padding: var(--space-xs) var(--space-md);
+  background-color: var(--surface-container);
+  border: var(--hairline);
+  border-radius: var(--rounded);
+  color: var(--on-surface-variant);
+  font-family: var(--font-label);
+  font-size: var(--label-size);
+  font-weight: 500;
+  cursor: pointer;
+  transition: background-color var(--dur-micro) var(--ease-out), color var(--dur-micro) var(--ease-out);
+}
+.sub-pill:hover {
+  color: var(--on-surface);
+  background-color: var(--surface-container-high);
+}
+.sub-pill[aria-pressed="true"] {
+  background-color: var(--primary-container);
+  color: var(--on-primary-container);
+  border-color: var(--primary);
+}
+
+/* Status & Quick Pass Strip */
+.status-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-sm);
+  padding: var(--space-xs) var(--space-xs);
+}
+.result-summary {
+  font-family: var(--font-label);
+  font-size: var(--label-size);
+  letter-spacing: var(--label-tracking);
+  text-transform: uppercase;
+  color: var(--on-surface-variant);
+  font-variant-numeric: tabular-nums;
+}
+.jump-top-btn {
+  min-height: 44px;
+  padding: 0 var(--space-md);
+  background: transparent;
+  border: var(--hairline-strong);
+  border-radius: var(--rounded);
+  color: var(--primary);
+  font-family: var(--font-label);
+  font-size: var(--label-size);
+  text-transform: uppercase;
+  letter-spacing: var(--label-tracking);
+  cursor: pointer;
+}
+.jump-top-btn:hover {
+  background: var(--cyan-tint);
+}
+
+/* Cards Grid */
+.results-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(290px, 100%), 1fr));
+  gap: var(--space-sm);
+}
+
+.card-wrapper {
+  container-type: inline-size;
+}
+.note-card {
+  height: 100%;
+  background: var(--panel-gradient);
+  border: var(--hairline);
+  border-radius: var(--rounded-lg);
+  padding: var(--space-md);
+  display: grid;
+  gap: var(--space-xs);
+  align-content: start;
+}
+.note-card-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--space-sm);
+}
+.note-title {
+  margin: 0;
+  font-family: var(--font-headline);
+  font-size: var(--subhead-size);
+  font-weight: 600;
+  letter-spacing: -0.015em;
+  line-height: 1.25;
+  color: var(--on-surface);
+}
+.badge {
+  flex-shrink: 0;
+  font-family: var(--font-label);
+  font-size: var(--label-size);
+  font-weight: 600;
+  letter-spacing: var(--label-tracking);
+  text-transform: uppercase;
+  font-variant-numeric: tabular-nums;
+  border-radius: var(--rounded);
+  padding: var(--space-xs) var(--space-sm);
+  white-space: nowrap;
+}
+.badge-cyan {
+  background: var(--cyan-tint);
+  color: var(--primary);
+  border: 1px solid var(--cyan-border);
+}
+.badge-sage {
+  background: var(--sage-tint);
+  color: var(--tertiary);
+  border: 1px solid var(--sage-border);
+}
+.badge-amber {
+  background: var(--amber-tint);
+  color: var(--warning);
+  border: 1px solid var(--amber-border);
+}
+.badge-error {
+  background: var(--error-tint);
+  color: var(--error);
+  border: 1px solid var(--error-border);
+}
+
+.note-primary {
+  margin: 0;
+  font-size: var(--body-size);
+  font-weight: 500;
+  color: var(--on-surface);
+  line-height: 1.4;
+}
+.note-meta {
+  margin: 0;
+  font-family: var(--font-label);
+  font-size: var(--label-size);
+  color: var(--on-surface-variant);
+  line-height: 1.45;
+  font-variant-numeric: tabular-nums;
+}
+.note-cat-tag {
+  font-family: var(--font-label);
+  font-size: var(--label-size);
+  color: var(--primary);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.note-list {
+  margin: var(--space-xs) 0 0 0;
+  padding-left: 1.15rem;
+  display: grid;
+  gap: var(--space-xs);
+  color: var(--on-surface);
+  font-size: var(--body-size);
+}
+.note-list li {
+  line-height: 1.38;
+}
+
+mark {
+  background-color: var(--mark-bg);
+  color: var(--on-surface);
+  border-radius: 2px;
+  padding: 0 2px;
+}
+
+/* Empty state */
+.empty-state {
+  background: var(--panel-gradient);
+  border: var(--hairline);
+  border-radius: var(--rounded-lg);
+  padding: var(--space-lg);
+  display: grid;
+  gap: var(--space-sm);
+  justify-items: start;
+}
+.empty-title {
+  margin: 0;
+  font-family: var(--font-headline);
+  font-size: var(--headline-size);
+  color: var(--on-surface);
+}
+.empty-desc {
+  margin: 0;
+  color: var(--on-surface-variant);
+}
+
+/* Footer */
+.archive-footer {
+  border-top: var(--hairline);
+  padding-top: var(--space-md);
+  padding-bottom: var(--space-lg);
+  display: grid;
+  gap: var(--space-xs);
+  color: var(--on-surface-variant);
+  font-family: var(--font-label);
+  font-size: var(--label-size);
+}
+
+/* Container adaptation inside cards */
+@container (max-width: 320px) {
+  .note-card {
+    padding: var(--space-sm) var(--space-md);
+  }
+  .note-card-head {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+}
+
+/* Mobile & Tablet */
+@media (max-width: 640px) {
+  .page-grid {
+    padding: var(--space-sm);
+    gap: var(--space-sm);
+  }
+  .controls-panel {
+    padding: var(--space-sm);
+  }
+}
+
+/* Samsung Galaxy Watch (circular & square small screens ~320px-450px) */
+@media (max-width: 460px) {
+  body {
+    padding-top: var(--space-md);
+    padding-bottom: var(--space-2xl);
+  }
+  .page-grid {
+    padding: var(--space-sm) var(--space-md);
+  }
+  .pill-row {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    padding-bottom: var(--space-xs);
+    scrollbar-width: thin;
+  }
+  .cat-pill {
+    flex-shrink: 0;
+  }
+  .results-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+</style>
+</head>
+<body>
+<main class="page-grid" id="top-anchor">
+  <header class="archive-header">
+    <div class="header-top">
+      <h1 class="archive-title">GTAA Taxi Exam Archive</h1>
+      <span class="offline-tag">Offline Ready</span>
+    </div>
+    <p class="archive-subtitle">P1 Locations 70% &bull; P2 Permit 75% &bull; P3 Tariff 70%</p>
+  </header>
+
+  <section class="controls-panel" aria-label="Search and filter notes">
+    <div class="search-field">
+      <label class="field-label" for="search-input">Instant Keyword Search</label>
+      <div class="search-row">
+        <div class="search-input-wrap">
+          <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="11" cy="11" r="8"></circle>
+            <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+          </svg>
+          <input
+            id="search-input"
+            class="search-input"
+            type="search"
+            autocomplete="off"
+            autocorrect="off"
+            spellcheck="false"
+            placeholder="Street, airline, hospital, demerit pts…"
+            oninput="handleSearchInput(this.value)"
+          >
+        </div>
+        <button type="button" class="clear-btn" onclick="clearSearch()" aria-label="Clear search and filters">
+          Clear
+        </button>
+      </div>
+    </div>
+
+    <div class="filter-group">
+      <span class="field-label">Category Filter</span>
+      <div class="pill-row" id="category-pills" role="group" aria-label="Study categories"></div>
+    </div>
+
+    <div class="subfilter-bar" id="subfilter-bar" role="group" aria-label="Sub-category filter" hidden></div>
+  </section>
+
+  <div class="status-bar">
+    <div class="result-summary" id="result-count" aria-live="polite">Loading entries…</div>
+    <button type="button" class="jump-top-btn" onclick="scrollToSearch()">Top / Search</button>
+  </div>
+
+  <section class="results-grid" id="results-container" aria-label="Matching study notes"></section>
+
+  <footer class="archive-footer">
+    <div>GTAA Commercial Ground Transportation Permit Study Reference (Toronto Pearson YYZ).</div>
+    <div>Verify annual Schedule B fee rates and live terminal gate assignments against current GTAA notices.</div>
+  </footer>
+</main>
+
+<script>
+const CATEGORIES = [
+  { id: `all`, label: `All` },
+  { id: `exam`, label: `Exam & Tariff` },
+  { id: `hospitals`, label: `Hospitals` },
+  { id: `hotels`, label: `Hotels` },
+  { id: `buildings`, label: `Buildings` },
+  { id: `airlines`, label: `Airlines` },
+  { id: `pois`, label: `28 POIs` },
+  { id: `part2`, label: `Part II Permit` },
+  { id: `schedules`, label: `Sched C/D/F` },
+  { id: `demerits`, label: `Demerits` }
+];
+
+const SUBFILTERS = {
+  airlines: [
+    { id: `all`, label: `All Terminals` },
+    { id: `T1`, label: `T1 Only` },
+    { id: `T3`, label: `T3 Only` }
+  ],
+  hotels: [
+    { id: `all`, label: `All Hotels` },
+    { id: `Airport`, label: `Airport` },
+    { id: `Downtown`, label: `Downtown / City` }
+  ],
+  demerits: [
+    { id: `all`, label: `All Demerits` },
+    { id: `Rules`, label: `Rules & Appeals` },
+    { id: `4`, label: `4 Pts` },
+    { id: `5`, label: `5 Pts` },
+    { id: `6`, label: `6 Pts` },
+    { id: `7`, label: `7 Pts` },
+    { id: `8`, label: `8 Pts` },
+    { id: `12`, label: `12 Pts` }
+  ]
+};
+
+const ENTRIES = [
+  /* === EXAM FORMAT, LOGISTICS & TARIFF === */
+  {
+    id: `exam-p1`,
+    cat: `exam`,
+    sub: `Format`,
+    title: `Part 1: Locations Exam`,
+    badge: `70% Min`,
+    tone: `cyan`,
+    primary: `50 Questions • 50 Minutes • 70% minimum overall`,
+    meta: `Max 1 location sub-section may score under 70%`,
+    bullets: [
+      `Covers 5 location tables: Hospitals, Hotels, Prominent Buildings, Airlines (T1/T3), 28 POIs`,
+      `Failing 2 or more sub-sections fails Part 1 even if overall >= 70%`
+    ],
+    tags: `part 1 locations 50 questions 50 min 70% 1 section under`
+  },
+  {
+    id: `exam-p2`,
+    cat: `exam`,
+    sub: `Format`,
+    title: `Part 2: Conditions of Permit`,
+    badge: `75% Min`,
+    tone: `amber`,
+    primary: `40 Questions • 50 Minutes • 75% minimum pass`,
+    meta: `Highest pass threshold of all 3 exam parts`,
+    bullets: [
+      `Covers Part II Conditions of Permit, Schedule B Fees, Schedules C/D/F, Demerit Points (Schedule E & Schedule 1)`
+    ],
+    tags: `part 2 conditions of permit 40 questions 50 min 75%`
+  },
+  {
+    id: `exam-p3`,
+    cat: `exam`,
+    sub: `Format`,
+    title: `Part 3: Tariff Exam`,
+    badge: `70% Min`,
+    tone: `cyan`,
+    primary: `20 Questions • 50 Minutes • 70% minimum pass`,
+    meta: `Zone flat rates, metered fares & surcharges`,
+    bullets: [
+      `Know Pearson flat-rate zone map vs. metered GTA trips, HST inclusion, extra stops, waiting time, and Hwy 407 toll consent`,
+      `Must issue itemized receipt on request; never charge above approved GTAA Tariff`
+    ],
+    tags: `part 3 tariff 20 questions 50 min 70% flat rate meter 407 receipt`
+  },
+  {
+    id: `exam-logistics`,
+    cat: `exam`,
+    sub: `Day`,
+    title: `Exam Day Logistics & Check-In`,
+    badge: `08:45 AM`,
+    tone: `sage`,
+    primary: `Arrive by 08:45 AM • Fee: $69.59 • Notes Allowed`,
+    meta: `Visitors Parking • AVI Logbook • 10-Day Pickup`,
+    bullets: [
+      `Arrival: 08:45 AM sharp at GTAA Ground Transportation / Training office`,
+      `Parking & Log: Park in Visitors Parking; bring/record AVI logbook`,
+      `Exam Fee: $69.59`,
+      `Prerequisite: 70% CTA certificate required`,
+      `After Passing: 10-day window for permit pickup`
+    ],
+    tags: `08:45 am 8:45 visitors parking avi logbook $69.59 69.59 70% cta certificate 10-day permit pickup notes allowed`
+  },
+  {
+    id: `exam-tariff-rules`,
+    cat: `exam`,
+    sub: `Tariff`,
+    title: `Tariff & Fare Rules Quick Check`,
+    badge: `Tariff`,
+    tone: `cyan`,
+    primary: `Approved GTAA Flat-Rate Zones + Metered Rates`,
+    meta: `HST included in tariff • Never negotiate off-tariff`,
+    bullets: [
+      `Flat-rate zones apply from Pearson Airport to designated Greater Toronto destinations; meter applies outside flat zones or per tariff schedule`,
+      `Highway 407 ETR / toll roads: passenger consent required before charging toll`,
+      `Service animals and mobility aids (wheelchairs/walkers) travel at ZERO surcharge`,
+      `Tariff card must be visibly displayed for passengers`
+    ],
+    tags: `tariff flat rate zone meter hst 407 toll surcharge receipt display`
+  },
+
+  /* === HOSPITALS (24) === */
+  {
+    id: `hosp-01`,
+    cat: `hospitals`,
+    sub: `Downtown`,
+    title: `Toronto General Hospital`,
+    badge: `Hospital`,
+    tone: `cyan`,
+    primary: `200 Elizabeth St`,
+    meta: `Intersection: University Ave & Gerrard St W`,
+    tags: `uhn university health network discovery district`
+  },
+  {
+    id: `hosp-02`,
+    cat: `hospitals`,
+    sub: `Downtown`,
+    title: `Toronto Western Hospital`,
+    badge: `Hospital`,
+    tone: `cyan`,
+    primary: `399 Bathurst St`,
+    meta: `Intersection: Bathurst St & Dundas St W`,
+    tags: `uhn kensington`
+  },
+  {
+    id: `hosp-03`,
+    cat: `hospitals`,
+    sub: `Downtown`,
+    title: `Mount Sinai Hospital`,
+    badge: `Hospital`,
+    tone: `cyan`,
+    primary: `600 University Ave`,
+    meta: `Intersection: University Ave & Elm St / Gerrard St W`,
+    tags: `sinai health`
+  },
+  {
+    id: `hosp-04`,
+    cat: `hospitals`,
+    sub: `Downtown`,
+    title: `Hospital for Sick Children (SickKids)`,
+    badge: `Hospital`,
+    tone: `cyan`,
+    primary: `555 University Ave`,
+    meta: `Intersection: University Ave & Gerrard St W`,
+    tags: `sick kids pediatric`
+  },
+  {
+    id: `hosp-05`,
+    cat: `hospitals`,
+    sub: `Downtown`,
+    title: `Princess Margaret Cancer Centre`,
+    badge: `Hospital`,
+    tone: `cyan`,
+    primary: `610 University Ave`,
+    meta: `Intersection: University Ave & Murray St / Elm St`,
+    tags: `uhn cancer`
+  },
+  {
+    id: `hosp-06`,
+    cat: `hospitals`,
+    sub: `Downtown`,
+    title: `St. Michael's Hospital`,
+    badge: `Hospital`,
+    tone: `cyan`,
+    primary: `30 Bond St / 36 Queen St E`,
+    meta: `Intersection: Queen St E & Victoria St / Yonge St`,
+    tags: `unity health st mikes`
+  },
+  {
+    id: `hosp-07`,
+    cat: `hospitals`,
+    sub: `Downtown`,
+    title: `Women's College Hospital`,
+    badge: `Hospital`,
+    tone: `cyan`,
+    primary: `76 Grenville St`,
+    meta: `Intersection: Bay St & Grosvenor St / College St`,
+    tags: `womens college`
+  },
+  {
+    id: `hosp-08`,
+    cat: `hospitals`,
+    sub: `Downtown`,
+    title: `Toronto Rehab (University Centre)`,
+    badge: `Hospital`,
+    tone: `cyan`,
+    primary: `550 University Ave`,
+    meta: `Intersection: University Ave & Elm St`,
+    tags: `uhn rehabilitation`
+  },
+  {
+    id: `hosp-09`,
+    cat: `hospitals`,
+    sub: `Downtown`,
+    title: `CAMH (Queen St Site)`,
+    badge: `Hospital`,
+    tone: `cyan`,
+    primary: `1001 Queen St W`,
+    meta: `Intersection: Queen St W & Ossington Ave`,
+    tags: `centre for addiction and mental health`
+  },
+  {
+    id: `hosp-10`,
+    cat: `hospitals`,
+    sub: `Midtown`,
+    title: `Sunnybrook Health Sciences Centre`,
+    badge: `Hospital`,
+    tone: `cyan`,
+    primary: `2075 Bayview Ave`,
+    meta: `Intersection: Bayview Ave & Lawrence Ave E / Blythwood Rd`,
+    tags: `sunnybrook trauma`
+  },
+  {
+    id: `hosp-11`,
+    cat: `hospitals`,
+    sub: `Midtown`,
+    title: `Holland Bloorview Kids Rehab`,
+    badge: `Hospital`,
+    tone: `cyan`,
+    primary: `150 Kilgour Rd`,
+    meta: `Intersection: Bayview Ave & Eglinton Ave E`,
+    tags: `children rehabilitation`
+  },
+  {
+    id: `hosp-12`,
+    cat: `hospitals`,
+    sub: `West`,
+    title: `St. Joseph's Health Centre`,
+    badge: `Hospital`,
+    tone: `cyan`,
+    primary: `30 The Queensway`,
+    meta: `Intersection: The Queensway & Roncesvalles Ave / Sunnyside`,
+    tags: `unity health parkdale`
+  },
+  {
+    id: `hosp-13`,
+    cat: `hospitals`,
+    sub: `East`,
+    title: `Michael Garron Hospital`,
+    badge: `Hospital`,
+    tone: `cyan`,
+    primary: `825 Coxwell Ave`,
+    meta: `Intersection: Coxwell Ave & Sammon Ave / Mortimer Ave`,
+    tags: `toronto east general`
+  },
+  {
+    id: `hosp-14`,
+    cat: `hospitals`,
+    sub: `North`,
+    title: `North York General Hospital`,
+    badge: `Hospital`,
+    tone: `cyan`,
+    primary: `4001 Leslie St`,
+    meta: `Intersection: Leslie St & Sheppard Ave E / Hwy 401`,
+    tags: `nygh`
+  },
+  {
+    id: `hosp-15`,
+    cat: `hospitals`,
+    sub: `North`,
+    title: `Humber River Hospital (Wilson)`,
+    badge: `Hospital`,
+    tone: `cyan`,
+    primary: `1235 Wilson Ave`,
+    meta: `Intersection: Wilson Ave & Keele St / Hwy 401`,
+    tags: `humber river downsview`
+  },
+  {
+    id: `hosp-16`,
+    cat: `hospitals`,
+    sub: `Etobicoke`,
+    title: `Etobicoke General Hospital`,
+    badge: `Hospital`,
+    tone: `cyan`,
+    primary: `101 Humber College Blvd`,
+    meta: `Intersection: Hwy 27 & Humber College Blvd / Finch Ave W`,
+    tags: `william osler rexdale`
+  },
+  {
+    id: `hosp-17`,
+    cat: `hospitals`,
+    sub: `Scarborough`,
+    title: `SHN — General Hospital`,
+    badge: `Hospital`,
+    tone: `cyan`,
+    primary: `3050 Lawrence Ave E`,
+    meta: `Intersection: Lawrence Ave E & McCowan Rd`,
+    tags: `scarborough health network general`
+  },
+  {
+    id: `hosp-18`,
+    cat: `hospitals`,
+    sub: `Scarborough`,
+    title: `SHN — Birchmount Hospital`,
+    badge: `Hospital`,
+    tone: `cyan`,
+    primary: `3030 Birchmount Rd`,
+    meta: `Intersection: Birchmount Rd & Finch Ave E`,
+    tags: `scarborough grace`
+  },
+  {
+    id: `hosp-19`,
+    cat: `hospitals`,
+    sub: `Scarborough`,
+    title: `SHN — Centenary Hospital`,
+    badge: `Hospital`,
+    tone: `cyan`,
+    primary: `2867 Ellesmere Rd`,
+    meta: `Intersection: Ellesmere Rd & Neilson Rd`,
+    tags: `rouge valley centenary`
+  },
+  {
+    id: `hosp-20`,
+    cat: `hospitals`,
+    sub: `Mississauga`,
+    title: `Trillium — Mississauga Hospital`,
+    badge: `Hospital`,
+    tone: `cyan`,
+    primary: `100 Queensway W`,
+    meta: `Intersection: Hurontario St & The Queensway W`,
+    tags: `trillium health partners`
+  },
+  {
+    id: `hosp-21`,
+    cat: `hospitals`,
+    sub: `Mississauga`,
+    title: `Trillium — Credit Valley Hospital`,
+    badge: `Hospital`,
+    tone: `cyan`,
+    primary: `2200 Eglinton Ave W`,
+    meta: `Intersection: Eglinton Ave W & Erin Mills Pkwy`,
+    tags: `trillium erin mills`
+  },
+  {
+    id: `hosp-22`,
+    cat: `hospitals`,
+    sub: `Brampton`,
+    title: `Brampton Civic Hospital`,
+    badge: `Hospital`,
+    tone: `cyan`,
+    primary: `2100 Bovaird Dr E`,
+    meta: `Intersection: Bovaird Dr E & Bramalea Rd`,
+    tags: `william osler`
+  },
+  {
+    id: `hosp-23`,
+    cat: `hospitals`,
+    sub: `Vaughan`,
+    title: `Cortellucci Vaughan Hospital`,
+    badge: `Hospital`,
+    tone: `cyan`,
+    primary: `3200 Major Mackenzie Dr W`,
+    meta: `Intersection: Major Mackenzie Dr W & Jane St`,
+    tags: `mackenzie health`
+  },
+  {
+    id: `hosp-24`,
+    cat: `hospitals`,
+    sub: `Markham`,
+    title: `Markham Stouffville Hospital`,
+    badge: `Hospital`,
+    tone: `cyan`,
+    primary: `381 Church St`,
+    meta: `Intersection: 9th Line & Hwy 7`,
+    tags: `oak valley health`
+  },
+
+  /* === HOTELS: AIRPORT & DOWNTOWN === */
+  {
+    id: `hotel-a01`,
+    cat: `hotels`,
+    sub: `Airport`,
+    title: `Sheraton Gateway Hotel`,
+    badge: `Airport`,
+    tone: `sage`,
+    primary: `Terminal 3, Toronto Pearson`,
+    meta: `Connected directly to Terminal 3 arrivals/departures`,
+    tags: `yyz terminal 3 connected`
+  },
+  {
+    id: `hotel-a02`,
+    cat: `hotels`,
+    sub: `Airport`,
+    title: `Alt Hotel Toronto Airport`,
+    badge: `Airport`,
+    tone: `sage`,
+    primary: `6080 Viscount Rd`,
+    meta: `Intersection: Viscount Rd & Airport Rd (LINK Train station)`,
+    tags: `viscount station mississauga`
+  },
+  {
+    id: `hotel-a03`,
+    cat: `hotels`,
+    sub: `Airport`,
+    title: `Toronto Airport Marriott Hotel`,
+    badge: `Airport`,
+    tone: `sage`,
+    primary: `901 Dixon Rd`,
+    meta: `Intersection: Dixon Rd & Carlingview Dr`,
+    tags: `etobicoke dixon`
+  },
+  {
+    id: `hotel-a04`,
+    cat: `hotels`,
+    sub: `Airport`,
+    title: `Delta Hotels Toronto Airport`,
+    badge: `Airport`,
+    tone: `sage`,
+    primary: `655 Dixon Rd`,
+    meta: `Intersection: Dixon Rd & Skyway Ave`,
+    tags: `conference centre dixon`
+  },
+  {
+    id: `hotel-a05`,
+    cat: `hotels`,
+    sub: `Airport`,
+    title: `Sheraton Toronto Airport Hotel`,
+    badge: `Airport`,
+    tone: `sage`,
+    primary: `801 Dixon Rd`,
+    meta: `Intersection: Dixon Rd & Martin Grove Rd`,
+    tags: `conference centre dixon`
+  },
+  {
+    id: `hotel-a06`,
+    cat: `hotels`,
+    sub: `Airport`,
+    title: `Crowne Plaza Toronto Airport`,
+    badge: `Airport`,
+    tone: `sage`,
+    primary: `33 Carlson Ct`,
+    meta: `Intersection: Dixon Rd & Carlson Ct / Attwell Dr`,
+    tags: `dixon`
+  },
+  {
+    id: `hotel-a07`,
+    cat: `hotels`,
+    sub: `Airport`,
+    title: `Holiday Inn Toronto Intl Airport`,
+    badge: `Airport`,
+    tone: `sage`,
+    primary: `970 Dixon Rd`,
+    meta: `Intersection: Dixon Rd & Airport Rd / Hwy 27`,
+    tags: `dixon`
+  },
+  {
+    id: `hotel-a08`,
+    cat: `hotels`,
+    sub: `Airport`,
+    title: `DoubleTree by Hilton Airport`,
+    badge: `Airport`,
+    tone: `sage`,
+    primary: `925 Dixon Rd`,
+    meta: `Intersection: Dixon Rd & Carlingview Dr`,
+    tags: `dixon`
+  },
+  {
+    id: `hotel-a09`,
+    cat: `hotels`,
+    sub: `Airport`,
+    title: `Hilton Toronto Airport & Suites`,
+    badge: `Airport`,
+    tone: `sage`,
+    primary: `5875 Airport Rd`,
+    meta: `Intersection: Airport Rd & Dixon Rd (Mississauga)`,
+    tags: `airport road`
+  },
+  {
+    id: `hotel-a10`,
+    cat: `hotels`,
+    sub: `Airport`,
+    title: `Embassy Suites Airport`,
+    badge: `Airport`,
+    tone: `sage`,
+    primary: `262 Carlingview Dr`,
+    meta: `Intersection: Carlingview Dr & Dixon Rd`,
+    tags: `hilton carlingview`
+  },
+  {
+    id: `hotel-a11`,
+    cat: `hotels`,
+    sub: `Airport`,
+    title: `Sandman Signature Airport`,
+    badge: `Airport`,
+    tone: `sage`,
+    primary: `55 Reading Ct`,
+    meta: `Intersection: Dixon Rd & Attwell Dr`,
+    tags: `dixon`
+  },
+  {
+    id: `hotel-a12`,
+    cat: `hotels`,
+    sub: `Airport`,
+    title: `Radisson Suite Hotel Airport`,
+    badge: `Airport`,
+    tone: `sage`,
+    primary: `640 Dixon Rd`,
+    meta: `Intersection: Dixon Rd & Skyway Ave`,
+    tags: `dixon`
+  },
+  {
+    id: `hotel-a13`,
+    cat: `hotels`,
+    sub: `Airport`,
+    title: `Best Western Premier Carlingview`,
+    badge: `Airport`,
+    tone: `sage`,
+    primary: `135 Carlingview Dr`,
+    meta: `Intersection: Carlingview Dr & Dixon Rd`,
+    tags: `carlingview`
+  },
+  {
+    id: `hotel-a14`,
+    cat: `hotels`,
+    sub: `Airport`,
+    title: `Courtyard by Marriott Airport`,
+    badge: `Airport`,
+    tone: `sage`,
+    primary: `231 Carlingview Dr`,
+    meta: `Intersection: Carlingview Dr & Dixon Rd`,
+    tags: `carlingview`
+  },
+  {
+    id: `hotel-a15`,
+    cat: `hotels`,
+    sub: `Airport`,
+    title: `Four Points by Sheraton Airport`,
+    badge: `Airport`,
+    tone: `sage`,
+    primary: `6257 Airport Rd`,
+    meta: `Intersection: Airport Rd & Viscount Rd`,
+    tags: `mississauga airport rd`
+  },
+  {
+    id: `hotel-a16`,
+    cat: `hotels`,
+    sub: `Airport`,
+    title: `Hampton Inn & Suites Airport`,
+    badge: `Airport`,
+    tone: `sage`,
+    primary: `3279 Caroga Dr`,
+    meta: `Intersection: Airport Rd & Derry Rd`,
+    tags: `mississauga`
+  },
+  {
+    id: `hotel-a17`,
+    cat: `hotels`,
+    sub: `Airport`,
+    title: `Quality Inn & Suites Airport`,
+    badge: `Airport`,
+    tone: `sage`,
+    primary: `6355 Airport Rd`,
+    meta: `Intersection: Airport Rd & Derry Rd`,
+    tags: `mississauga`
+  },
+  {
+    id: `hotel-a18`,
+    cat: `hotels`,
+    sub: `Airport`,
+    title: `Residence Inn by Marriott Airport`,
+    badge: `Airport`,
+    tone: `sage`,
+    primary: `17 Reading Ct`,
+    meta: `Intersection: Dixon Rd & Attwell Dr`,
+    tags: `dixon`
+  },
+  {
+    id: `hotel-d01`,
+    cat: `hotels`,
+    sub: `Downtown`,
+    title: `Fairmont Royal York`,
+    badge: `Downtown`,
+    tone: `cyan`,
+    primary: `100 Front St W`,
+    meta: `Intersection: Front St W & York St (across from Union Station)`,
+    tags: `royal york`
+  },
+  {
+    id: `hotel-d02`,
+    cat: `hotels`,
+    sub: `Downtown`,
+    title: `Chelsea Hotel, Toronto`,
+    badge: `Downtown`,
+    tone: `cyan`,
+    primary: `33 Gerrard St W`,
+    meta: `Intersection: Yonge St & Gerrard St W`,
+    tags: `delta chelsea`
+  },
+  {
+    id: `hotel-d03`,
+    cat: `hotels`,
+    sub: `Downtown`,
+    title: `Sheraton Centre Toronto`,
+    badge: `Downtown`,
+    tone: `cyan`,
+    primary: `123 Queen St W`,
+    meta: `Intersection: Queen St W & York St (across from City Hall)`,
+    tags: `nathan phillips`
+  },
+  {
+    id: `hotel-d04`,
+    cat: `hotels`,
+    sub: `Downtown`,
+    title: `Hilton Toronto`,
+    badge: `Downtown`,
+    tone: `cyan`,
+    primary: `145 Richmond St W`,
+    meta: `Intersection: Richmond St W & University Ave`,
+    tags: `osgoode`
+  },
+  {
+    id: `hotel-d05`,
+    cat: `hotels`,
+    sub: `Downtown`,
+    title: `The Ritz-Carlton, Toronto`,
+    badge: `Downtown`,
+    tone: `cyan`,
+    primary: `181 Wellington St W`,
+    meta: `Intersection: Wellington St W & Simcoe St`,
+    tags: `roy thomson hall`
+  },
+  {
+    id: `hotel-d06`,
+    cat: `hotels`,
+    sub: `Downtown`,
+    title: `Shangri-La Toronto`,
+    badge: `Downtown`,
+    tone: `cyan`,
+    primary: `188 University Ave`,
+    meta: `Intersection: University Ave & Adelaide St W`,
+    tags: `financial district`
+  },
+  {
+    id: `hotel-d07`,
+    cat: `hotels`,
+    sub: `Downtown`,
+    title: `Four Seasons Hotel Toronto`,
+    badge: `Downtown`,
+    tone: `cyan`,
+    primary: `60 Yorkville Ave`,
+    meta: `Intersection: Yorkville Ave & Bay St`,
+    tags: `yorkville bloor`
+  },
+  {
+    id: `hotel-d08`,
+    cat: `hotels`,
+    sub: `Downtown`,
+    title: `InterContinental Toronto Centre`,
+    badge: `Downtown`,
+    tone: `cyan`,
+    primary: `225 Front St W`,
+    meta: `Intersection: Front St W & Lower Simcoe St (MTCC North)`,
+    tags: `convention centre`
+  },
+  {
+    id: `hotel-d09`,
+    cat: `hotels`,
+    sub: `Downtown`,
+    title: `Delta Hotels Toronto`,
+    badge: `Downtown`,
+    tone: `cyan`,
+    primary: `75 Lower Simcoe St`,
+    meta: `Intersection: Lower Simcoe St & Bremner Blvd`,
+    tags: `southcore mtcc cn tower`
+  },
+  {
+    id: `hotel-d10`,
+    cat: `hotels`,
+    sub: `Downtown`,
+    title: `Marriott Downtown Eaton Centre`,
+    badge: `Downtown`,
+    tone: `cyan`,
+    primary: `525 Bay St`,
+    meta: `Intersection: Bay St & Dundas St W`,
+    tags: `eaton centre`
+  },
+  {
+    id: `hotel-d11`,
+    cat: `hotels`,
+    sub: `Downtown`,
+    title: `The Westin Harbour Castle`,
+    badge: `Downtown`,
+    tone: `cyan`,
+    primary: `1 Harbour Sq`,
+    meta: `Intersection: Queens Quay W & Bay St`,
+    tags: `waterfront ferry`
+  },
+  {
+    id: `hotel-d12`,
+    cat: `hotels`,
+    sub: `Downtown`,
+    title: `The St. Regis Toronto`,
+    badge: `Downtown`,
+    tone: `cyan`,
+    primary: `325 Bay St`,
+    meta: `Intersection: Bay St & Adelaide St W`,
+    tags: `trump adelaide`
+  },
+  {
+    id: `hotel-d13`,
+    cat: `hotels`,
+    sub: `Downtown`,
+    title: `Park Hyatt Toronto`,
+    badge: `Downtown`,
+    tone: `cyan`,
+    primary: `4 Avenue Rd`,
+    meta: `Intersection: Bloor St W & Avenue Rd (across from ROM)`,
+    tags: `yorkville rom`
+  },
+  {
+    id: `hotel-d14`,
+    cat: `hotels`,
+    sub: `Downtown`,
+    title: `Omni King Edward Hotel`,
+    badge: `Downtown`,
+    tone: `cyan`,
+    primary: `37 King St E`,
+    meta: `Intersection: King St E & Victoria St / Leader Ln`,
+    tags: `king edward`
+  },
+  {
+    id: `hotel-d15`,
+    cat: `hotels`,
+    sub: `Downtown`,
+    title: `Courtyard Marriott Downtown`,
+    badge: `Downtown`,
+    tone: `cyan`,
+    primary: `475 Yonge St`,
+    meta: `Intersection: Yonge St & College St / Wood St`,
+    tags: `college park`
+  },
+  {
+    id: `hotel-d16`,
+    cat: `hotels`,
+    sub: `Downtown`,
+    title: `Holiday Inn Downtown Centre`,
+    badge: `Downtown`,
+    tone: `cyan`,
+    primary: `30 Carlton St`,
+    meta: `Intersection: Yonge St & Carlton St`,
+    tags: `maple leaf gardens`
+  },
+  {
+    id: `hotel-d17`,
+    cat: `hotels`,
+    sub: `Downtown`,
+    title: `Yorkville Royal Sonesta Hotel`,
+    badge: `Downtown`,
+    tone: `cyan`,
+    primary: `220 Bloor St W`,
+    meta: `Intersection: Bloor St W & St. George St`,
+    tags: `intercontinental yorkville`
+  },
+  {
+    id: `hotel-d18`,
+    cat: `hotels`,
+    sub: `Downtown`,
+    title: `1 Hotel Toronto`,
+    badge: `Downtown`,
+    tone: `cyan`,
+    primary: `550 Wellington St W`,
+    meta: `Intersection: Wellington St W & Bathurst St`,
+    tags: `thompson king west`
+  },
+  {
+    id: `hotel-d19`,
+    cat: `hotels`,
+    sub: `Downtown`,
+    title: `Hotel X Toronto`,
+    badge: `Downtown`,
+    tone: `cyan`,
+    primary: `111 Princes' Blvd`,
+    meta: `Intersection: Exhibition Place & Lake Shore Blvd W`,
+    tags: `exhibition place`
+  },
+  {
+    id: `hotel-d20`,
+    cat: `hotels`,
+    sub: `Downtown`,
+    title: `Hyatt Regency Toronto`,
+    badge: `Downtown`,
+    tone: `cyan`,
+    primary: `370 King St W`,
+    meta: `Intersection: King St W & Peter St`,
+    tags: `entertainment district tiff`
+  },
+  {
+    id: `hotel-d21`,
+    cat: `hotels`,
+    sub: `Downtown`,
+    title: `Bisha Hotel Toronto`,
+    badge: `Downtown`,
+    tone: `cyan`,
+    primary: `80 Blue Jays Way`,
+    meta: `Intersection: Blue Jays Way & King St W`,
+    tags: `entertainment district`
+  },
+  {
+    id: `hotel-d22`,
+    cat: `hotels`,
+    sub: `Downtown`,
+    title: `One King West Hotel`,
+    badge: `Downtown`,
+    tone: `cyan`,
+    primary: `1 King St W`,
+    meta: `Intersection: Yonge St & King St W`,
+    tags: `financial district`
+  },
+  {
+    id: `hotel-d23`,
+    cat: `hotels`,
+    sub: `Downtown`,
+    title: `Novotel Toronto Centre`,
+    badge: `Downtown`,
+    tone: `cyan`,
+    primary: `45 The Esplanade`,
+    meta: `Intersection: Yonge St & The Esplanade`,
+    tags: `st lawrence`
+  },
+  {
+    id: `hotel-d24`,
+    cat: `hotels`,
+    sub: `Downtown`,
+    title: `W Toronto`,
+    badge: `Downtown`,
+    tone: `cyan`,
+    primary: `90 Bloor St E`,
+    meta: `Intersection: Bloor St E & Yonge St`,
+    tags: `yorkville marriott`
+  },
+
+  /* === PROMINENT BUILDINGS === */
+  {
+    id: `bldg-01`,
+    cat: `buildings`,
+    sub: `Civic`,
+    title: `Toronto City Hall`,
+    badge: `Civic`,
+    tone: `cyan`,
+    primary: `100 Queen St W`,
+    meta: `Intersection: Queen St W & Bay St (Nathan Phillips Square)`,
+    tags: `municipal`
+  },
+  {
+    id: `bldg-02`,
+    cat: `buildings`,
+    sub: `Civic`,
+    title: `Old City Hall`,
+    badge: `Court`,
+    tone: `cyan`,
+    primary: `60 Queen St W`,
+    meta: `Intersection: Queen St W & Bay St (east of City Hall)`,
+    tags: `courthouse`
+  },
+  {
+    id: `bldg-03`,
+    cat: `buildings`,
+    sub: `Civic`,
+    title: `Ontario Legislative Building (Queen's Park)`,
+    badge: `Gov`,
+    tone: `cyan`,
+    primary: `111 Wellesley St W`,
+    meta: `Intersection: University Ave & College St / Wellesley St W`,
+    tags: `queens park parliament provincial`
+  },
+  {
+    id: `bldg-04`,
+    cat: `buildings`,
+    sub: `Civic`,
+    title: `Osgoode Hall`,
+    badge: `Court`,
+    tone: `cyan`,
+    primary: `130 Queen St W`,
+    meta: `Intersection: Queen St W & University Ave`,
+    tags: `law society court of appeal`
+  },
+  {
+    id: `bldg-05`,
+    cat: `buildings`,
+    sub: `Civic`,
+    title: `Superior Court of Justice`,
+    badge: `Court`,
+    tone: `cyan`,
+    primary: `361 University Ave`,
+    meta: `Intersection: University Ave & Armoury St`,
+    tags: `courthouse`
+  },
+  {
+    id: `bldg-06`,
+    cat: `buildings`,
+    sub: `Transit`,
+    title: `Union Station`,
+    badge: `Transit`,
+    tone: `sage`,
+    primary: `65 Front St W`,
+    meta: `Intersection: Front St W & Bay St / York St (GO / VIA / UP Express)`,
+    tags: `train up express`
+  },
+  {
+    id: `bldg-07`,
+    cat: `buildings`,
+    sub: `Convention`,
+    title: `Metro Toronto Convention Centre (MTCC)`,
+    badge: `Convention`,
+    tone: `amber`,
+    primary: `255 Front St W (North) / 222 Bremner Blvd (South)`,
+    meta: `Intersection: Front St W / Bremner Blvd & Lower Simcoe St`,
+    tags: `mtcc`
+  },
+  {
+    id: `bldg-08`,
+    cat: `buildings`,
+    sub: `Landmark`,
+    title: `CN Tower`,
+    badge: `Tower`,
+    tone: `cyan`,
+    primary: `290 Bremner Blvd`,
+    meta: `Intersection: Bremner Blvd & Lower Simcoe St`,
+    tags: `landmark`
+  },
+  {
+    id: `bldg-09`,
+    cat: `buildings`,
+    sub: `Arena`,
+    title: `Rogers Centre`,
+    badge: `Stadium`,
+    tone: `cyan`,
+    primary: `1 Blue Jays Way`,
+    meta: `Intersection: Bremner Blvd & Blue Jays Way`,
+    tags: `skydome blue jays`
+  },
+  {
+    id: `bldg-10`,
+    cat: `buildings`,
+    sub: `Arena`,
+    title: `Scotiabank Arena`,
+    badge: `Arena`,
+    tone: `cyan`,
+    primary: `40 Bay St`,
+    meta: `Intersection: Bay St & Lake Shore Blvd W (Maple Leafs / Raptors)`,
+    tags: `air canada centre acc`
+  },
+  {
+    id: `bldg-11`,
+    cat: `buildings`,
+    sub: `Financial`,
+    title: `First Canadian Place`,
+    badge: `Tower`,
+    tone: `cyan`,
+    primary: `100 King St W`,
+    meta: `Intersection: King St W & Bay St (BMO)`,
+    tags: `bmo financial district`
+  },
+  {
+    id: `bldg-12`,
+    cat: `buildings`,
+    sub: `Financial`,
+    title: `Scotia Plaza`,
+    badge: `Tower`,
+    tone: `cyan`,
+    primary: `40 King St W`,
+    meta: `Intersection: King St W & Yonge St`,
+    tags: `scotiabank financial district`
+  },
+  {
+    id: `bldg-13`,
+    cat: `buildings`,
+    sub: `Financial`,
+    title: `Toronto-Dominion (TD) Centre`,
+    badge: `Tower`,
+    tone: `cyan`,
+    primary: `66 Wellington St W`,
+    meta: `Intersection: Wellington St W & Bay St`,
+    tags: `td bank tower`
+  },
+  {
+    id: `bldg-14`,
+    cat: `buildings`,
+    sub: `Financial`,
+    title: `Commerce Court`,
+    badge: `Tower`,
+    tone: `cyan`,
+    primary: `199 Bay St`,
+    meta: `Intersection: King St W & Bay St`,
+    tags: `cibc financial district`
+  },
+  {
+    id: `bldg-15`,
+    cat: `buildings`,
+    sub: `Financial`,
+    title: `Brookfield Place`,
+    badge: `Tower`,
+    tone: `cyan`,
+    primary: `181 Bay St`,
+    meta: `Intersection: Bay St & Wellington St W (Hockey Hall of Fame)`,
+    tags: `bce place allen lambert galleria`
+  },
+  {
+    id: `bldg-16`,
+    cat: `buildings`,
+    sub: `Financial`,
+    title: `Royal Bank Plaza`,
+    badge: `Tower`,
+    tone: `cyan`,
+    primary: `200 Bay St`,
+    meta: `Intersection: Bay St & Front St W (gold towers)`,
+    tags: `rbc`
+  },
+  {
+    id: `bldg-17`,
+    cat: `buildings`,
+    sub: `Financial`,
+    title: `CIBC Square & Union Bus Terminal`,
+    badge: `Transit`,
+    tone: `sage`,
+    primary: `81 Bay St`,
+    meta: `Intersection: Bay St & Lake Shore Blvd W`,
+    tags: `go bus terminal`
+  },
+  {
+    id: `bldg-18`,
+    cat: `buildings`,
+    sub: `Media`,
+    title: `CBC Canadian Broadcasting Centre`,
+    badge: `Media`,
+    tone: `cyan`,
+    primary: `250 Front St W`,
+    meta: `Intersection: Front St W & John St`,
+    tags: `broadcasting`
+  },
+  {
+    id: `bldg-19`,
+    cat: `buildings`,
+    sub: `Civic`,
+    title: `Metro Hall`,
+    badge: `Civic`,
+    tone: `cyan`,
+    primary: `55 John St`,
+    meta: `Intersection: King St W & John St`,
+    tags: `pecaut square`
+  },
+  {
+    id: `bldg-20`,
+    cat: `buildings`,
+    sub: `Innovation`,
+    title: `MaRS Discovery District`,
+    badge: `Research`,
+    tone: `cyan`,
+    primary: `101 College St`,
+    meta: `Intersection: College St & University Ave`,
+    tags: `hospital row`
+  },
+  {
+    id: `bldg-21`,
+    cat: `buildings`,
+    sub: `Library`,
+    title: `Toronto Reference Library`,
+    badge: `Civic`,
+    tone: `cyan`,
+    primary: `789 Yonge St`,
+    meta: `Intersection: Yonge St & Asquith Ave (north of Bloor St)`,
+    tags: `bloor yonge`
+  },
+  {
+    id: `bldg-22`,
+    cat: `buildings`,
+    sub: `Airport`,
+    title: `Billy Bishop Toronto City Airport`,
+    badge: `Airport`,
+    tone: `sage`,
+    primary: `2 Eireann Quay`,
+    meta: `Intersection: Bathurst St & Queens Quay W (Island Ferry / Tunnel)`,
+    tags: `ytz island airport porter`
+  },
+  {
+    id: `bldg-23`,
+    cat: `buildings`,
+    sub: `Convention`,
+    title: `Toronto Congress Centre`,
+    badge: `Convention`,
+    tone: `amber`,
+    primary: `650 Dixon Rd`,
+    meta: `Intersection: Dixon Rd & Martin Grove Rd`,
+    tags: `airport etobicoke`
+  },
+  {
+    id: `bldg-24`,
+    cat: `buildings`,
+    sub: `Convention`,
+    title: `The International Centre`,
+    badge: `Convention`,
+    tone: `amber`,
+    primary: `6900 Airport Rd`,
+    meta: `Intersection: Airport Rd & Derry Rd (Mississauga)`,
+    tags: `malton airport`
+  },
+
+  /* === AIRLINES & TERMINALS (T1 vs T3) === */
+  { id: `air-t1-ac`, cat: `airlines`, sub: `T1`, title: `Air Canada / Rouge / Express (AC)`, badge: `T1`, tone: `cyan`, primary: `Terminal 1 — Pearson`, meta: `Star Alliance hub • Domestic, US & International`, tags: `ac rouge jazz star alliance` },
+  { id: `air-t1-ua`, cat: `airlines`, sub: `T1`, title: `United Airlines (UA)`, badge: `T1`, tone: `cyan`, primary: `Terminal 1 — Pearson`, meta: `Star Alliance • US Transborder`, tags: `ua united` },
+  { id: `air-t1-lh`, cat: `airlines`, sub: `T1`, title: `Lufthansa (LH)`, badge: `T1`, tone: `cyan`, primary: `Terminal 1 — Pearson`, meta: `Star Alliance • Frankfurt / Munich`, tags: `lh germany` },
+  { id: `air-t1-lx`, cat: `airlines`, sub: `T1`, title: `SWISS International Air Lines (LX)`, badge: `T1`, tone: `cyan`, primary: `Terminal 1 — Pearson`, meta: `Star Alliance • Zurich`, tags: `lx swiss` },
+  { id: `air-t1-os`, cat: `airlines`, sub: `T1`, title: `Austrian Airlines (OS)`, badge: `T1`, tone: `cyan`, primary: `Terminal 1 — Pearson`, meta: `Star Alliance • Vienna`, tags: `os austrian` },
+  { id: `air-t1-sn`, cat: `airlines`, sub: `T1`, title: `Brussels Airlines (SN)`, badge: `T1`, tone: `cyan`, primary: `Terminal 1 — Pearson`, meta: `Star Alliance • Brussels`, tags: `sn brussels` },
+  { id: `air-t1-tk`, cat: `airlines`, sub: `T1`, title: `Turkish Airlines (TK)`, badge: `T1`, tone: `cyan`, primary: `Terminal 1 — Pearson`, meta: `Star Alliance • Istanbul`, tags: `tk turkey` },
+  { id: `air-t1-tp`, cat: `airlines`, sub: `T1`, title: `TAP Air Portugal (TP)`, badge: `T1`, tone: `cyan`, primary: `Terminal 1 — Pearson`, meta: `Star Alliance • Lisbon`, tags: `tp portugal` },
+  { id: `air-t1-lo`, cat: `airlines`, sub: `T1`, title: `LOT Polish Airlines (LO)`, badge: `T1`, tone: `cyan`, primary: `Terminal 1 — Pearson`, meta: `Star Alliance • Warsaw`, tags: `lo poland` },
+  { id: `air-t1-sk`, cat: `airlines`, sub: `T1`, title: `SAS Scandinavian Airlines (SK)`, badge: `T1`, tone: `cyan`, primary: `Terminal 1 — Pearson`, meta: `Copenhagen / Stockholm`, tags: `sk sas` },
+  { id: `air-t1-cm`, cat: `airlines`, sub: `T1`, title: `Copa Airlines (CM)`, badge: `T1`, tone: `cyan`, primary: `Terminal 1 — Pearson`, meta: `Star Alliance • Panama City`, tags: `cm copa` },
+  { id: `air-t1-av`, cat: `airlines`, sub: `T1`, title: `Avianca (AV)`, badge: `T1`, tone: `cyan`, primary: `Terminal 1 — Pearson`, meta: `Star Alliance • Bogota / San Salvador`, tags: `av avianca` },
+  { id: `air-t1-ca`, cat: `airlines`, sub: `T1`, title: `Air China (CA)`, badge: `T1`, tone: `cyan`, primary: `Terminal 1 — Pearson`, meta: `Star Alliance • Beijing`, tags: `ca china` },
+  { id: `air-t1-br`, cat: `airlines`, sub: `T1`, title: `EVA Air (BR)`, badge: `T1`, tone: `cyan`, primary: `Terminal 1 — Pearson`, meta: `Star Alliance • Taipei`, tags: `br eva taiwan` },
+  { id: `air-t1-nh`, cat: `airlines`, sub: `T1`, title: `ANA — All Nippon Airways (NH)`, badge: `T1`, tone: `cyan`, primary: `Terminal 1 — Pearson`, meta: `Star Alliance • Tokyo`, tags: `nh ana japan` },
+  { id: `air-t1-ai`, cat: `airlines`, sub: `T1`, title: `Air India (AI)`, badge: `T1`, tone: `cyan`, primary: `Terminal 1 — Pearson`, meta: `Star Alliance • Delhi`, tags: `ai india` },
+  { id: `air-t1-et`, cat: `airlines`, sub: `T1`, title: `Ethiopian Airlines (ET)`, badge: `T1`, tone: `cyan`, primary: `Terminal 1 — Pearson`, meta: `Star Alliance • Addis Ababa`, tags: `et ethiopia` },
+  { id: `air-t1-ms`, cat: `airlines`, sub: `T1`, title: `EgyptAir (MS)`, badge: `T1`, tone: `cyan`, primary: `Terminal 1 — Pearson`, meta: `Star Alliance • Cairo`, tags: `ms egypt` },
+  { id: `air-t1-ek`, cat: `airlines`, sub: `T1`, title: `Emirates (EK)`, badge: `T1`, tone: `cyan`, primary: `Terminal 1 — Pearson`, meta: `Dubai (A380 / Partner with Air Canada)`, tags: `ek emirates dubai` },
+  { id: `air-t1-ey`, cat: `airlines`, sub: `T1`, title: `Etihad Airways (EY)`, badge: `T1`, tone: `cyan`, primary: `Terminal 1 — Pearson`, meta: `Abu Dhabi`, tags: `ey etihad` },
+  { id: `air-t1-az`, cat: `airlines`, sub: `T1`, title: `ITA Airways (AZ)`, badge: `T1`, tone: `cyan`, primary: `Terminal 1 — Pearson`, meta: `Rome`, tags: `az italy` },
+  { id: `air-t1-ei`, cat: `airlines`, sub: `T1`, title: `Aer Lingus (EI)`, badge: `T1`, tone: `cyan`, primary: `Terminal 1 — Pearson`, meta: `Dublin (Check-in T1)`, tags: `ei ireland` },
+
+  { id: `air-t3-ws`, cat: `airlines`, sub: `T3`, title: `WestJet / WestJet Encore (WS)`, badge: `T3`, tone: `amber`, primary: `Terminal 3 — Pearson`, meta: `Main T3 domestic, US & sun carrier`, tags: `ws westjet` },
+  { id: `air-t3-pd`, cat: `airlines`, sub: `T3`, title: `Porter Airlines (PD)`, badge: `T3`, tone: `amber`, primary: `Terminal 3 — Pearson`, meta: `Porter jet operations at Pearson`, tags: `pd porter` },
+  { id: `air-t3-ts`, cat: `airlines`, sub: `T3`, title: `Air Transat (TS)`, badge: `T3`, tone: `amber`, primary: `Terminal 3 — Pearson`, meta: `Europe & Sun leisure routes`, tags: `ts transat` },
+  { id: `air-t3-f8`, cat: `airlines`, sub: `T3`, title: `Flair Airlines (F8)`, badge: `T3`, tone: `amber`, primary: `Terminal 3 — Pearson`, meta: `Ultra-low-cost Canadian carrier`, tags: `f8 flair` },
+  { id: `air-t3-aa`, cat: `airlines`, sub: `T3`, title: `American Airlines (AA)`, badge: `T3`, tone: `amber`, primary: `Terminal 3 — Pearson`, meta: `Oneworld • US hubs`, tags: `aa american` },
+  { id: `air-t3-dl`, cat: `airlines`, sub: `T3`, title: `Delta Air Lines (DL)`, badge: `T3`, tone: `amber`, primary: `Terminal 3 — Pearson`, meta: `SkyTeam • US hubs`, tags: `dl delta` },
+  { id: `air-t3-ba`, cat: `airlines`, sub: `T3`, title: `British Airways (BA)`, badge: `T3`, tone: `amber`, primary: `Terminal 3 — Pearson`, meta: `Oneworld • London Heathrow`, tags: `ba british london` },
+  { id: `air-t3-af`, cat: `airlines`, sub: `T3`, title: `Air France (AF)`, badge: `T3`, tone: `amber`, primary: `Terminal 3 — Pearson`, meta: `SkyTeam • Paris CDG`, tags: `af france paris` },
+  { id: `air-t3-kl`, cat: `airlines`, sub: `T3`, title: `KLM Royal Dutch Airlines (KL)`, badge: `T3`, tone: `amber`, primary: `Terminal 3 — Pearson`, meta: `SkyTeam • Amsterdam`, tags: `kl klm amsterdam` },
+  { id: `air-t3-ke`, cat: `airlines`, sub: `T3`, title: `Korean Air (KE)`, badge: `T3`, tone: `amber`, primary: `Terminal 3 — Pearson`, meta: `SkyTeam • Seoul Incheon`, tags: `ke korea` },
+  { id: `air-t3-cx`, cat: `airlines`, sub: `T3`, title: `Cathay Pacific (CX)`, badge: `T3`, tone: `amber`, primary: `Terminal 3 — Pearson`, meta: `Oneworld • Hong Kong`, tags: `cx cathay hong kong` },
+  { id: `air-t3-qr`, cat: `airlines`, sub: `T3`, title: `Qatar Airways (QR)`, badge: `T3`, tone: `amber`, primary: `Terminal 3 — Pearson`, meta: `Oneworld • Doha`, tags: `qr qatar doha` },
+  { id: `air-t3-mu`, cat: `airlines`, sub: `T3`, title: `China Eastern Airlines (MU)`, badge: `T3`, tone: `amber`, primary: `Terminal 3 — Pearson`, meta: `SkyTeam • Shanghai`, tags: `mu china eastern` },
+  { id: `air-t3-cz`, cat: `airlines`, sub: `T3`, title: `China Southern Airlines (CZ)`, badge: `T3`, tone: `amber`, primary: `Terminal 3 — Pearson`, meta: `Guangzhou`, tags: `cz china southern` },
+  { id: `air-t3-hu`, cat: `airlines`, sub: `T3`, title: `Hainan Airlines (HU)`, badge: `T3`, tone: `amber`, primary: `Terminal 3 — Pearson`, meta: `Beijing`, tags: `hu hainan` },
+  { id: `air-t3-pr`, cat: `airlines`, sub: `T3`, title: `Philippine Airlines (PR)`, badge: `T3`, tone: `amber`, primary: `Terminal 3 — Pearson`, meta: `Manila`, tags: `pr philippines` },
+  { id: `air-t3-pk`, cat: `airlines`, sub: `T3`, title: `PIA — Pakistan International (PK)`, badge: `T3`, tone: `amber`, primary: `Terminal 3 — Pearson`, meta: `Islamabad / Lahore`, tags: `pk pakistan` },
+  { id: `air-t3-rj`, cat: `airlines`, sub: `T3`, title: `Royal Jordanian (RJ)`, badge: `T3`, tone: `amber`, primary: `Terminal 3 — Pearson`, meta: `Oneworld • Amman`, tags: `rj jordan` },
+  { id: `air-t3-sv`, cat: `airlines`, sub: `T3`, title: `Saudia (SV)`, badge: `T3`, tone: `amber`, primary: `Terminal 3 — Pearson`, meta: `SkyTeam • Jeddah / Riyadh`, tags: `sv saudia` },
+  { id: `air-t3-ly`, cat: `airlines`, sub: `T3`, title: `EL AL Israel Airlines (LY)`, badge: `T3`, tone: `amber`, primary: `Terminal 3 — Pearson`, meta: `Tel Aviv`, tags: `ly el al` },
+  { id: `air-t3-fi`, cat: `airlines`, sub: `T3`, title: `Icelandair (FI)`, badge: `T3`, tone: `amber`, primary: `Terminal 3 — Pearson`, meta: `Reykjavik`, tags: `fi icelandair` },
+  { id: `air-t3-s4`, cat: `airlines`, sub: `T3`, title: `Azores Airlines / SATA (S4)`, badge: `T3`, tone: `amber`, primary: `Terminal 3 — Pearson`, meta: `Ponta Delgada / Terceira`, tags: `s4 sata azores` },
+  { id: `air-t3-de`, cat: `airlines`, sub: `T3`, title: `Condor (DE)`, badge: `T3`, tone: `amber`, primary: `Terminal 3 — Pearson`, meta: `Frankfurt`, tags: `de condor` },
+  { id: `air-t3-bw`, cat: `airlines`, sub: `T3`, title: `Caribbean Airlines (BW)`, badge: `T3`, tone: `amber`, primary: `Terminal 3 — Pearson`, meta: `Port of Spain / Kingston`, tags: `bw caribbean` },
+  { id: `air-t3-as`, cat: `airlines`, sub: `T3`, title: `Alaska Airlines (AS)`, badge: `T3`, tone: `amber`, primary: `Terminal 3 — Pearson`, meta: `Oneworld • Seattle`, tags: `as alaska` },
+  { id: `air-t3-am`, cat: `airlines`, sub: `T3`, title: `Aeromexico (AM)`, badge: `T3`, tone: `amber`, primary: `Terminal 3 — Pearson`, meta: `SkyTeam • Mexico City`, tags: `am aeromexico` },
+  { id: `air-t3-dm`, cat: `airlines`, sub: `T3`, title: `Arajet (DM)`, badge: `T3`, tone: `amber`, primary: `Terminal 3 — Pearson`, meta: `Santo Domingo / Punta Cana`, tags: `dm arajet` },
+  { id: `air-t3-bg`, cat: `airlines`, sub: `T3`, title: `Biman Bangladesh Airlines (BG)`, badge: `T3`, tone: `amber`, primary: `Terminal 3 — Pearson`, meta: `Dhaka`, tags: `bg biman` },
+
+  /* === 28 POINTS OF INTEREST === */
+  { id: `poi-01`, cat: `pois`, sub: `POI`, title: `#01 CN Tower`, badge: `POI 01`, tone: `cyan`, primary: `290 Bremner Blvd`, meta: `Bremner Blvd & Lower Simcoe St`, tags: `attraction downtown` },
+  { id: `poi-02`, cat: `pois`, sub: `POI`, title: `#02 Ripley's Aquarium of Canada`, badge: `POI 02`, tone: `cyan`, primary: `288 Bremner Blvd`, meta: `Bremner Blvd & Lower Simcoe St`, tags: `aquarium cn tower` },
+  { id: `poi-03`, cat: `pois`, sub: `POI`, title: `#03 Rogers Centre`, badge: `POI 03`, tone: `cyan`, primary: `1 Blue Jays Way`, meta: `Bremner Blvd & Blue Jays Way`, tags: `skydome stadium` },
+  { id: `poi-04`, cat: `pois`, sub: `POI`, title: `#04 Scotiabank Arena`, badge: `POI 04`, tone: `cyan`, primary: `40 Bay St`, meta: `Bay St & Lake Shore Blvd W`, tags: `acc arena` },
+  { id: `poi-05`, cat: `pois`, sub: `POI`, title: `#05 Hockey Hall of Fame`, badge: `POI 05`, tone: `cyan`, primary: `30 Yonge St`, meta: `Yonge St & Front St W (Brookfield Place)`, tags: `museum nhl` },
+  { id: `poi-06`, cat: `pois`, sub: `POI`, title: `#06 Royal Ontario Museum (ROM)`, badge: `POI 06`, tone: `cyan`, primary: `100 Queen's Park`, meta: `Bloor St W & Avenue Rd`, tags: `rom museum` },
+  { id: `poi-07`, cat: `pois`, sub: `POI`, title: `#07 Art Gallery of Ontario (AGO)`, badge: `POI 07`, tone: `cyan`, primary: `317 Dundas St W`, meta: `Dundas St W & McCaul St`, tags: `ago museum` },
+  { id: `poi-08`, cat: `pois`, sub: `POI`, title: `#08 Casa Loma`, badge: `POI 08`, tone: `cyan`, primary: `1 Austin Terrace`, meta: `Spadina Rd & Davenport Rd`, tags: `castle landmark` },
+  { id: `poi-09`, cat: `pois`, sub: `POI`, title: `#09 CF Toronto Eaton Centre`, badge: `POI 09`, tone: `cyan`, primary: `220 Yonge St`, meta: `Yonge St & Dundas St W / Queen St W`, tags: `mall shopping` },
+  { id: `poi-10`, cat: `pois`, sub: `POI`, title: `#10 Yorkdale Shopping Centre`, badge: `POI 10`, tone: `cyan`, primary: `3401 Dufferin St`, meta: `Dufferin St & Hwy 401`, tags: `mall shopping` },
+  { id: `poi-11`, cat: `pois`, sub: `POI`, title: `#11 Square One Shopping Centre`, badge: `POI 11`, tone: `cyan`, primary: `100 City Centre Dr`, meta: `Hurontario St & Burnhamthorpe Rd (Mississauga)`, tags: `mall shopping` },
+  { id: `poi-12`, cat: `pois`, sub: `POI`, title: `#12 CF Sherway Gardens`, badge: `POI 12`, tone: `cyan`, primary: `25 The West Mall`, meta: `The Queensway & Hwy 427 (Etobicoke)`, tags: `mall shopping` },
+  { id: `poi-13`, cat: `pois`, sub: `POI`, title: `#13 Scarborough Town Centre`, badge: `POI 13`, tone: `cyan`, primary: `300 Borough Dr`, meta: `McCowan Rd & Hwy 401`, tags: `mall shopping` },
+  { id: `poi-14`, cat: `pois`, sub: `POI`, title: `#14 Vaughan Mills`, badge: `POI 14`, tone: `cyan`, primary: `1 Bass Pro Mills Dr`, meta: `Rutherford Rd & Hwy 400 (Vaughan)`, tags: `mall shopping` },
+  { id: `poi-15`, cat: `pois`, sub: `POI`, title: `#15 Distillery Historic District`, badge: `POI 15`, tone: `cyan`, primary: `55 Mill St`, meta: `Parliament St & Mill St`, tags: `historic market` },
+  { id: `poi-16`, cat: `pois`, sub: `POI`, title: `#16 St. Lawrence Market`, badge: `POI 16`, tone: `cyan`, primary: `93 Front St E`, meta: `Front St E & Jarvis St`, tags: `market` },
+  { id: `poi-17`, cat: `pois`, sub: `POI`, title: `#17 Kensington Market`, badge: `POI 17`, tone: `cyan`, primary: `Augusta Ave / Baldwin St`, meta: `Spadina Ave & Dundas St W / College St`, tags: `market` },
+  { id: `poi-18`, cat: `pois`, sub: `POI`, title: `#18 Nathan Phillips Square`, badge: `POI 18`, tone: `cyan`, primary: `100 Queen St W`, meta: `Queen St W & Bay St (Toronto Sign)`, tags: `city hall` },
+  { id: `poi-19`, cat: `pois`, sub: `POI`, title: `#19 Sankofa Square (Yonge-Dundas)`, badge: `POI 19`, tone: `cyan`, primary: `1 Dundas St E`, meta: `Yonge St & Dundas St E`, tags: `yonge dundas square` },
+  { id: `poi-20`, cat: `pois`, sub: `POI`, title: `#20 Harbourfront Centre`, badge: `POI 20`, tone: `cyan`, primary: `235 Queens Quay W`, meta: `Queens Quay W & York St`, tags: `waterfront` },
+  { id: `poi-21`, cat: `pois`, sub: `POI`, title: `#21 Jack Layton Ferry Terminal`, badge: `POI 21`, tone: `cyan`, primary: `9 Queens Quay W`, meta: `Queens Quay W & Bay St (Toronto Islands)`, tags: `ferry islands` },
+  { id: `poi-22`, cat: `pois`, sub: `POI`, title: `#22 Exhibition Place / BMO Field`, badge: `POI 22`, tone: `cyan`, primary: `100 Princes' Blvd`, meta: `Dufferin St / Strachan Ave & Lake Shore Blvd W`, tags: `cne enercare bmo field` },
+  { id: `poi-23`, cat: `pois`, sub: `POI`, title: `#23 High Park`, badge: `POI 23`, tone: `cyan`, primary: `1873 Bloor St W`, meta: `Bloor St W & Keele St / Parkside Dr`, tags: `park` },
+  { id: `poi-24`, cat: `pois`, sub: `POI`, title: `#24 Toronto Zoo`, badge: `POI 24`, tone: `cyan`, primary: `2000 Meadowvale Rd`, meta: `Meadowvale Rd & Hwy 401 (Scarborough)`, tags: `zoo` },
+  { id: `poi-25`, cat: `pois`, sub: `POI`, title: `#25 Canada's Wonderland`, badge: `POI 25`, tone: `cyan`, primary: `1 Canada's Wonderland Dr`, meta: `Jane St & Rutherford Rd / Hwy 400 (Vaughan)`, tags: `theme park` },
+  { id: `poi-26`, cat: `pois`, sub: `POI`, title: `#26 Woodbine Racetrack & Casino`, badge: `POI 26`, tone: `cyan`, primary: `555 Rexdale Blvd`, meta: `Rexdale Blvd & Hwy 27 (Etobicoke)`, tags: `casino great canadian` },
+  { id: `poi-27`, cat: `pois`, sub: `POI`, title: `#27 Aga Khan Museum`, badge: `POI 27`, tone: `cyan`, primary: `77 Wynford Dr`, meta: `Don Mills Rd & Eglinton Ave E`, tags: `museum north york` },
+  { id: `poi-28`, cat: `pois`, sub: `POI`, title: `#28 University of Toronto (St. George)`, badge: `POI 28`, tone: `cyan`, primary: `27 King's College Cir`, meta: `College St / Bloor St W & St. George St`, tags: `uoft university campus` },
+
+  /* === PART II CONDITIONS OF PERMIT === */
+  {
+    id: `p2-renewal`,
+    cat: `part2`,
+    sub: `Renewal`,
+    title: `Annual Permit Renewal: June 30`,
+    badge: `June 30`,
+    tone: `amber`,
+    primary: `All GTAA permits expire and must be renewed by June 30 annually`,
+    meta: `Part II Conditions of Permit`,
+    bullets: [
+      `Renew before June 30 with valid insurance, safety inspection, driver docs & Schedule B fee`,
+      `Operating with an expired permit after June 30 triggers 12 demerit points & immediate enforcement`
+    ],
+    tags: `june 30 annual renewal expiry`
+  },
+  {
+    id: `p2-driving25`,
+    cat: `part2`,
+    sub: `Operation`,
+    title: `25% Owner Driving Rule`,
+    badge: `25% Min`,
+    tone: `cyan`,
+    primary: `Permit holder must personally drive at least 25% of vehicle operating shifts/hours`,
+    meta: `Part II Conditions of Permit`,
+    bullets: [
+      `Ensures plate owners remain active operators rather than passive absentee holders`,
+      `Logbooks/AVI trip records may be audited by GTAA`
+    ],
+    tags: `25% driving rule owner shift hours`
+  },
+  {
+    id: `p2-avail4km`,
+    cat: `part2`,
+    sub: `Operation`,
+    title: `24/7 Availability Within 4 km`,
+    badge: `24/7 • 4 km`,
+    tone: `cyan`,
+    primary: `Vehicle/driver must maintain 24/7 availability & operate within 4 km zone requirement`,
+    meta: `Part II Conditions of Permit`,
+    bullets: [
+      `Airport taxi/limo fleet must service Pearson demand 24 hours a day, 7 days a week`,
+      `Must comply with 4 km dispatch/staging availability radius rules`
+    ],
+    tags: `24/7 availability 4 km 4km radius`
+  },
+  {
+    id: `p2-nonop48`,
+    cat: `part2`,
+    sub: `Notices`,
+    title: `48-Hour Non-Operation Notice`,
+    badge: `48 Hours`,
+    tone: `amber`,
+    primary: `Notify GTAA if vehicle is out of service / non-operational for more than 48 hours`,
+    meta: `Part II Conditions of Permit`,
+    bullets: [
+      `Written notice required to GTAA Ground Transportation Office`,
+      `Prevents unapproved downtime or abandoned permit status`
+    ],
+    tags: `48 hour 48-hour non-operation notice out of service`
+  },
+  {
+    id: `p2-change7`,
+    cat: `part2`,
+    sub: `Notices`,
+    title: `7-Day Driver / Info Change Notice`,
+    badge: `7 Days`,
+    tone: `amber`,
+    primary: `Notify GTAA within 7 days of any change in authorized drivers, vehicle, or contact info`,
+    meta: `Part II Conditions of Permit`,
+    bullets: [
+      `Applies to adding/removing drivers, address change, phone/email change, or plate/vehicle updates`,
+      `Failure to report within 7 days carries demerit points`
+    ],
+    tags: `7 day 7-day driver change notice address`
+  },
+  {
+    id: `p2-death180`,
+    cat: `part2`,
+    sub: `Transfer`,
+    title: `180-Day Death Transfer Window`,
+    badge: `180 Days`,
+    tone: `cyan`,
+    primary: `Estate/beneficiary has 180 days from permit holder's death to apply for transfer`,
+    meta: `Part II Conditions of Permit`,
+    bullets: [
+      `Transferee must meet all GTAA eligibility requirements and submit death certificate & estate documentation within 180 days`
+    ],
+    tags: `180 day 180-day death transfer estate`
+  },
+  {
+    id: `p2-ins2m`,
+    cat: `part2`,
+    sub: `Insurance`,
+    title: `$2,000,000 Liability Insurance`,
+    badge: `$2,000,000`,
+    tone: `error`,
+    primary: `Minimum $2,000,000 commercial auto third-party liability insurance required at all times`,
+    meta: `Part II Conditions of Permit • Zero-tolerance lapse rule`,
+    bullets: [
+      `Certificate must be on file with GTAA and in vehicle; GTAA named as additional insured / certificate holder`,
+      `Any insurance lapse = immediate suspension & 12 demerit points`
+    ],
+    tags: `$2,000,000 2000000 2 million insurance liability`
+  },
+  {
+    id: `p2-schedb`,
+    cat: `part2`,
+    sub: `Schedule B`,
+    title: `Schedule B — GTAA Permit & Admin Fees`,
+    badge: `Sched B`,
+    tone: `sage`,
+    primary: `Fee Categories Payable to GTAA (plus HST where applicable)`,
+    meta: `Exam Fee Confirmed: $69.59 • Verify current annual Schedule B fee sheet`,
+    bullets: [
+      `Exam / Application Testing Fee: $69.59`,
+      `Annual Vehicle Permit & Renewal Fee (due June 30)`,
+      `Driver Permit Issuance / Annual Renewal Fee`,
+      `Replacement Permit / ID Card / AVI Transponder Fee`,
+      `Plate / Permit Transfer & Estate Transfer Admin Fee`,
+      `Late Renewal Penalty & Re-inspection / Appeal Filing Fee`
+    ],
+    tags: `schedule b fees $69.59 renewal transfer replacement late`
+  },
+
+  /* === SCHEDULES C, D & F === */
+  {
+    id: `sched-c-age`,
+    cat: `schedules`,
+    sub: `Schedule C`,
+    title: `Vehicle Age & Inspection Rules`,
+    badge: `6 Yr / 3+ Yr`,
+    tone: `amber`,
+    primary: `Max Vehicle Age: 6 Years • 3+ Year Vehicles: Semi-Annual Inspections`,
+    meta: `Schedule C — Vehicle Standards`,
+    bullets: [
+      `Maximum Age: Vehicle must be 6 model years old or newer (retired at 6 years)`,
+      `Under 3 Years: Annual mechanical safety inspection`,
+      `3+ Years Old: Mandatory semi-annual (every 6 months) safety inspection`,
+      `Must maintain working A/C, heater, all seatbelts, clean exterior/interior, roof sign & AVI transponder`
+    ],
+    tags: `schedule c 6-year 6 year max vehicle age 3+ year semi-annual inspections`
+  },
+  {
+    id: `sched-c-dims`,
+    cat: `schedules`,
+    sub: `Schedule C`,
+    title: `Sedan & Minivan Dimensions`,
+    badge: `Sched C`,
+    tone: `cyan`,
+    primary: `Approved 4-Door Sedans & Minivans Meeting GTAA Sizing`,
+    meta: `Schedule C — Vehicle Dimensions & Luggage Capacity`,
+    bullets: [
+      `Sedan: Full-size 4-door sedan with sufficient rear legroom & trunk capacity for airport luggage (at least 4 passengers + driver)`,
+      `Minivan / Accessible: Factory 4/5-door passenger minivan or accessible van with upright luggage area & wide sliding entry`,
+      `No compact/subcompact cars; spare tire/inflator kit & clean trunk required`
+    ],
+    tags: `schedule c sedan minivan dimensions luggage trunk 4-door`
+  },
+  {
+    id: `sched-c-docs`,
+    cat: `schedules`,
+    sub: `Schedule C`,
+    title: `6 Required Documents in Vehicle`,
+    badge: `6 Docs`,
+    tone: `sage`,
+    primary: `Must be carried in vehicle & produced on demand to GTAA Officer`,
+    meta: `Schedule C & D — Mandatory Documentation`,
+    bullets: [
+      `1. Valid Ontario Driver's Licence (Class G or higher)`,
+      `2. Valid GTAA Driver Permit (visibly displayed)`,
+      `3. Valid GTAA Vehicle Permit / Plate Certificate & AVI`,
+      `4. Valid MTO Vehicle Ownership / Registration`,
+      `5. Valid Certificate of Insurance ($2,000,000 minimum)`,
+      `6. Current Mechanical Safety Inspection Certificate (& Municipal Taxi Licence)`
+    ],
+    tags: `6 required documents licence permit ownership insurance inspection`
+  },
+  {
+    id: `sched-d-prohib`,
+    cat: `schedules`,
+    sub: `Schedule D`,
+    title: `Prohibited Driver Actions`,
+    badge: `Sched D`,
+    tone: `error`,
+    primary: `Strictly Forbidden Conduct on GTAA Airport Property`,
+    meta: `Schedule D — Driver Conduct Rules`,
+    bullets: [
+      `No soliciting / hustling ("scooping") passengers inside terminals or arrivals`,
+      `No refusing short trips or lawful fares (unless passenger is abusive/intoxicated/unsafe)`,
+      `No overcharging, negotiating flat rates off tariff, or tampering with meter/AVI`,
+      `No smoking or vaping in vehicle`,
+      `No leaving vehicle unattended in terminal pickup lanes or active curbs`,
+      `No jumping the taxi queue / unauthorized staging`
+    ],
+    tags: `schedule d prohibited actions scooping soliciting refusing short trips smoking tampering`
+  },
+  {
+    id: `sched-d-aoda`,
+    cat: `schedules`,
+    sub: `Schedule D`,
+    title: `Service Animals & Mobility Aids`,
+    badge: `AODA`,
+    tone: `sage`,
+    primary: `Mandatory Accommodation at Zero Extra Charge`,
+    meta: `Schedule D — Accessibility Obligations`,
+    bullets: [
+      `Service Animals: Must accept guide dogs and certified service animals inside passenger cabin at no surcharge (8 pts if refused)`,
+      `Mobility Aids: Must accommodate & safely stow folding wheelchairs, walkers, and canes without refusal or extra fee (7 pts if refused)`,
+      `Driver must offer courteous physical assistance loading/unloading mobility devices`
+    ],
+    tags: `schedule d service animals mobility aids wheelchair guide dog aoda`
+  },
+  {
+    id: `sched-f-train`,
+    cat: `schedules`,
+    sub: `Schedule F`,
+    title: `60-Day Training Deadline`,
+    badge: `60 Days`,
+    tone: `amber`,
+    primary: `Mandatory GTAA / Accessibility Training Within 60 Days`,
+    meta: `Schedule F — Driver Training & Certification`,
+    bullets: [
+      `Drivers issued conditional/new clearance must complete approved customer service & accessibility training within 60 days`,
+      `Failure to meet the 60-day deadline suspends eligibility until training certificate is submitted`
+    ],
+    tags: `schedule f 60-day 60 day training deadline accessibility cta`
+  },
+
+  /* === DEMERIT POINT SYSTEM (SCHEDULE E & SCHEDULE 1) === */
+  {
+    id: `dem-thresholds`,
+    cat: `demerits`,
+    sub: `Rules`,
+    title: `Demerit Validity & Point Thresholds`,
+    badge: `10 / 30d / 40`,
+    tone: `error`,
+    primary: `2-Year Point Validity • 10 Interview • 30-Day Susp. • 40 Cancel`,
+    meta: `Schedule E & Schedule 1 — Escalation Ladder`,
+    bullets: [
+      `Validity: Each demerit entry remains active on record for 2 years from date of infraction`,
+      `10 Points: Mandatory Interview / compliance review with GTAA`,
+      `Suspension Tier: Triggers up to 30-day permit suspension`,
+      `40 Points: Permit Cancellation / Revocation`
+    ],
+    tags: `schedule e schedule 1 2-year validity 10-point interview 30-day suspension 40-point cancellation`
+  },
+  {
+    id: `dem-appeals`,
+    cat: `demerits`,
+    sub: `Rules`,
+    title: `Appeal Timelines (14/14 • 5/3/14 • 30)`,
+    badge: `Appeals`,
+    tone: `amber`,
+    primary: `Strict Filing & Hearing Windows Under Schedule E`,
+    meta: `Know all three timeline sets for Part 2 exam`,
+    bullets: [
+      `Standard Appeal (14 / 14 Days): 14 days to submit written Notice of Appeal; 14 days for hearing/review notice`,
+      `Expedited / Summary Suspension (5 / 3 / 14 Days): 5 days to request urgent review, 3 days advance disclosure/notice, 14 days written decision`,
+      `Final Review (30 Days): 30 days to file final executive/senior review appeal`
+    ],
+    tags: `appeal timelines 14/14 14 days 5/3/14 5 days 3 days 30 days`
+  },
+  {
+    id: `dem-4pt-1`,
+    cat: `demerits`,
+    sub: `4`,
+    title: `4-Point Infractions (Admin & Appearance)`,
+    badge: `4 PTS`,
+    tone: `cyan`,
+    primary: `Minor permit display, vehicle cleanliness & staging infractions`,
+    meta: `Schedule E / Schedule 1 — 4 Demerit Points`,
+    bullets: [
+      `Failure to visibly display GTAA Driver Permit or Tariff Card`,
+      `Unclean vehicle interior/exterior or improper driver dress/hygiene`,
+      `Failure to issue passenger receipt upon request`,
+      `Improper staging posture or minor line-up violation in holding compound`,
+      `Failure to report address or contact update within 7 days`,
+      `Briefly leaving vehicle unattended in designated staging lane`
+    ],
+    tags: `4 points 4pt display permit tariff dirty receipt staging 7 days`
+  },
+  {
+    id: `dem-5pt-1`,
+    cat: `demerits`,
+    sub: `5`,
+    title: `5-Point Infractions (Service & Curb)`,
+    badge: `5 PTS`,
+    tone: `cyan`,
+    primary: `Route, luggage, curb stopping & 48-hour notice infractions`,
+    meta: `Schedule E / Schedule 1 — 5 Demerit Points`,
+    bullets: [
+      `Failure to take most direct or passenger-requested route`,
+      `Failure to assist passenger with luggage loading/unloading`,
+      `Unauthorized parking or stopping in active terminal curb/arrivals lane`,
+      `Improper handheld phone use or excessive horn use on airport property`,
+      `Failure to submit 48-hour non-operation notice`
+    ],
+    tags: `5 points 5pt route luggage curb stopping 48 hour notice`
+  },
+  {
+    id: `dem-6pt-1`,
+    cat: `demerits`,
+    sub: `6`,
+    title: `6-Point Infractions (Compliance & Meter)`,
+    badge: `6 PTS`,
+    tone: `amber`,
+    primary: `Taximeter, inspection, 25% driving, 4 km & 60-day training breaches`,
+    meta: `Schedule E / Schedule 1 — 6 Demerit Points`,
+    bullets: [
+      `Failure to activate/use taximeter properly or missing tariff verification`,
+      `Missing or expired mechanical safety inspection certificate (3+ yr semi-annual)`,
+      `Operating with minor mechanical/body defect or non-working A/C/heat`,
+      `Breach of 25% owner-driving rule or 24/7 within 4 km availability rule`,
+      `Failure to complete 60-day mandatory training deadline`
+    ],
+    tags: `6 points 6pt meter inspection 25% 4 km 60 day training`
+  },
+  {
+    id: `dem-7pt-1`,
+    cat: `demerits`,
+    sub: `7`,
+    title: `7-Point Infractions (Refusal & Conduct)`,
+    badge: `7 PTS`,
+    tone: `amber`,
+    primary: `Fare refusal, mobility aid refusal, rudeness & queue jumping`,
+    meta: `Schedule E / Schedule 1 — 7 Demerit Points`,
+    bullets: [
+      `Refusing a fare or short trip without lawful justification`,
+      `Refusing or charging extra for mobility aids (wheelchairs, walkers, canes)`,
+      `Discourteous, rude, or confrontational language toward passenger or GTAA staff`,
+      `Queue jumping / cutting ahead in terminal or holding compound line`
+    ],
+    tags: `7 points 7pt refusing fare short trip mobility aid rude queue jumping`
+  },
+  {
+    id: `dem-8pt-1`,
+    cat: `demerits`,
+    sub: `8`,
+    title: `8-Point Infractions (Serious Violations)`,
+    badge: `8 PTS`,
+    tone: `error`,
+    primary: `Soliciting ("scooping"), overcharging, service animal refusal & safety`,
+    meta: `Schedule E / Schedule 1 — 8 Demerit Points`,
+    bullets: [
+      `Soliciting / hustling ("scooping") passengers inside terminal or unauthorized areas`,
+      `Overcharging above approved GTAA Tariff or demanding unlawful surcharge`,
+      `Refusing a passenger accompanied by a service animal (guide dog)`,
+      `Disobeying a GTAA Traffic / Ground Transportation Officer or unsafe driving`,
+      `Operating vehicle over 6-year age limit or with unsafe safety equipment`
+    ],
+    tags: `8 points 8pt scooping soliciting overcharging service animal guide dog officer 6 year`
+  },
+  {
+    id: `dem-12pt-1`,
+    cat: `demerits`,
+    sub: `12`,
+    title: `12-Point Infractions (Zero Tolerance)`,
+    badge: `12 PTS`,
+    tone: `error`,
+    primary: `Suspended/uninsured operation, tampering, fraud & assault`,
+    meta: `Schedule E / Schedule 1 — 12 Demerit Points (Immediate Enforcement)`,
+    bullets: [
+      `Operating with suspended, revoked, or expired GTAA Permit or Driver's Licence`,
+      `Operating without valid $2,000,000 commercial liability insurance`,
+      `Tampering with AVI transponder, taximeter, or GTAA security seals`,
+      `Fraud, falsification, or forgery of GTAA documents, receipts, or AVI logbooks`,
+      `Physical assault, threats, intimidation, or impaired driving (DUI)`,
+      `Operating at Pearson while under active GTAA permit suspension`
+    ],
+    tags: `12 points 12pt suspended expired uninsured $2,000,000 tampering avi meter fraud assault dui`
+  }
+];
+
+let activeCategory = `all`;
+let activeSubfilter = `all`;
+let searchQuery = ``;
+
+function escapeHtml(str) {
+  return String(str)
+    .replace(/&/g, `&amp;`)
+    .replace(/</g, `&lt;`)
+    .replace(/>/g, `&gt;`)
+    .replace(/"/g, `&quot;`)
+    .replace(/'/g, `&#39;`);
+}
+
+function highlightText(text, query) {
+  const safe = escapeHtml(text);
+  const trimmed = query.trim();
+  if (!trimmed) return safe;
+  const tokens = trimmed.split(/\s+/).filter(Boolean).map(function(t) {
+    return t.replace(/[.*+?^${}()|[\]\\]/g, `\\$&`);
+  });
+  if (!tokens.length) return safe;
+  const regex = new RegExp(`(` + tokens.join(`|`) + `)`, `gi`);
+  return safe.replace(regex, `<mark>$1</mark>`);
+}
+
+function getCategoryCount(catId) {
+  if (catId === `all`) return ENTRIES.length;
+  return ENTRIES.filter(function(item) { return item.cat === catId; }).length;
+}
+
+function renderCategoryPills() {
+  const container = document.getElementById(`category-pills`);
+  if (!container) return;
+  const html = CATEGORIES.map(function(cat) {
+    const pressed = activeCategory === cat.id ? `true` : `false`;
+    const count = getCategoryCount(cat.id);
+    return `<button type="button" class="cat-pill" aria-pressed="${pressed}" onclick="setCategory('${cat.id}')">` +
+      `<span>${escapeHtml(cat.label)}</span>` +
+      `<span class="pill-count">(${count})</span>` +
+      `</button>`;
+  }).join(``);
+  container.innerHTML = html;
+}
+
+function renderSubfilters() {
+  const bar = document.getElementById(`subfilter-bar`);
+  if (!bar) return;
+  const list = SUBFILTERS[activeCategory];
+  if (!list || !list.length) {
+    bar.hidden = true;
+    bar.innerHTML = ``;
+    return;
+  }
+  bar.hidden = false;
+  bar.innerHTML = list.map(function(sub) {
+    const pressed = activeSubfilter === sub.id ? `true` : `false`;
+    return `<button type="button" class="sub-pill" aria-pressed="${pressed}" onclick="setSubfilter('${sub.id}')">` +
+      `${escapeHtml(sub.label)}` +
+      `</button>`;
+  }).join(``);
+}
+
+function matchesQuery(entry, queryTokens) {
+  if (!queryTokens.length) return true;
+  const haystack = [
+    entry.title,
+    entry.badge,
+    entry.primary,
+    entry.meta || ``,
+    entry.sub || ``,
+    entry.cat,
+    (entry.bullets || []).join(` `),
+    entry.tags || ``
+  ].join(` `).toLowerCase();
+
+  return queryTokens.every(function(tok) {
+    return haystack.indexOf(tok) !== -1;
+  });
+}
+
+function getToneClass(tone) {
+  if (tone === `sage`) return `badge-sage`;
+  if (tone === `amber`) return `badge-amber`;
+  if (tone === `error`) return `badge-error`;
+  return `badge-cyan`;
+}
+
+function getCatLabel(catId) {
+  const found = CATEGORIES.find(function(c) { return c.id === catId; });
+  return found ? found.label : catId;
+}
+
+function renderResults() {
+  const container = document.getElementById(`results-container`);
+  const countEl = document.getElementById(`result-count`);
+  if (!container || !countEl) return;
+
+  const queryTokens = searchQuery.trim().toLowerCase().split(/\s+/).filter(Boolean);
+
+  const filtered = ENTRIES.filter(function(entry) {
+    if (activeCategory !== `all` && entry.cat !== activeCategory) return false;
+    if (activeSubfilter !== `all` && SUBFILTERS[activeCategory]) {
+      if (entry.sub !== activeSubfilter) return false;
+    }
+    return matchesQuery(entry, queryTokens);
+  });
+
+  countEl.textContent = `${filtered.length} of ${ENTRIES.length} notes shown`;
+
+  if (!filtered.length) {
+    container.innerHTML = `<div class="empty-state">` +
+      `<h2 class="empty-title">No matching notes</h2>` +
+      `<p class="empty-desc">Try a shorter keyword (street name, airline code, point value) or reset filters.</p>` +
+      `<button type="button" class="clear-btn" onclick="clearSearch()">Reset Search &amp; Filters</button>` +
+      `</div>`;
+    return;
+  }
+
+  const cardsHtml = filtered.map(function(entry) {
+    const bulletsHtml = entry.bullets && entry.bullets.length
+      ? `<ul class="note-list">` + entry.bullets.map(function(b) {
+          return `<li>${highlightText(b, searchQuery)}</li>`;
+        }).join(``) + `</ul>`
+      : ``;
+
+    const metaHtml = entry.meta
+      ? `<p class="note-meta">${highlightText(entry.meta, searchQuery)}</p>`
+      : ``;
+
+    return `<div class="card-wrapper">` +
+      `<article class="note-card">` +
+        `<div class="note-card-head">` +
+          `<h2 class="note-title">${highlightText(entry.title, searchQuery)}</h2>` +
+          `<span class="badge ${getToneClass(entry.tone)}">${highlightText(entry.badge, searchQuery)}</span>` +
+        `</div>` +
+        `<span class="note-cat-tag">${escapeHtml(getCatLabel(entry.cat))}${entry.sub ? ` &bull; ` + escapeHtml(entry.sub) : ``}</span>` +
+        `<p class="note-primary">${highlightText(entry.primary, searchQuery)}</p>` +
+        metaHtml +
+        bulletsHtml +
+      `</article>` +
+    `</div>`;
+  }).join(``);
+
+  container.innerHTML = cardsHtml;
+}
+
+function setCategory(catId) {
+  activeCategory = catId;
+  activeSubfilter = `all`;
+  renderCategoryPills();
+  renderSubfilters();
+  renderResults();
+}
+
+function setSubfilter(subId) {
+  activeSubfilter = subId;
+  renderSubfilters();
+  renderResults();
+}
+
+function handleSearchInput(val) {
+  searchQuery = val || ``;
+  renderResults();
+}
+
+function clearSearch() {
+  searchQuery = ``;
+  activeCategory = `all`;
+  activeSubfilter = `all`;
+  const input = document.getElementById(`search-input`);
+  if (input) {
+    input.value = ``;
+    input.focus();
+  }
+  renderCategoryPills();
+  renderSubfilters();
+  renderResults();
+}
+
+function scrollToSearch() {
+  const anchor = document.getElementById(`top-anchor`);
+  if (anchor) anchor.scrollIntoView({ behavior: `smooth` });
+  const input = document.getElementById(`search-input`);
+  if (input) input.focus();
+}
+
+document.addEventListener(`DOMContentLoaded`, function() {
+  renderCategoryPills();
+  renderSubfilters();
+  renderResults();
+});
+</script>
+</body>
+</html>
